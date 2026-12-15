@@ -131,6 +131,7 @@ class PressBaseServiceProvider extends ServiceProvider
     public function register()
     {
         $this->commands([
+            Console\ImagesToImaginCommand::class,
             Console\NormalizeSourceCommand::class,
             Console\ParserDiffCommand::class,
             Console\ProcessCommand::class,

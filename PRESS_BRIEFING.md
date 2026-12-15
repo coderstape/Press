@@ -135,6 +135,29 @@ one error line, exit 1, nothing written. Nothing pending: exit 0,
 whatever the key says. The host schedules it (both consumers: every
 six hours).
 
+    php artisan press:images-to-imagin [--apply --backup=PATH]
+                                       [--album=SLUG] [--id=N]... [--limit=N]
+                                       [--restore=PATH]
+
+v1.2.0. Moves the photos of older posts into Imagin and leaves each
+post written the way one is written today: no `img:` head (templates
+then show the `{post}-post-main-image` location) and `@imagin(...)`
+where the body had `<img>`. Author portraits go to `blog-author-{id}`
+(author rows untouched). **Dry run unless `--apply`**, which refuses to
+start without `--backup`; `--restore` puts back every byte. Database
+driver only. Re-running picks up only what is left.
+- The POST id, not the blog id, is in both location names: that is what
+  the templates and the editors use, and the two differ.
+- It swaps tag-for-shortcode in `blogs.data` AND `posts.body`. It does
+  not re-parse, so a stored body older than a parser change cannot move.
+- A body photo declares its OWN proportions. Imagin crops to the box.
+- A cover losing over 28% to the 16:9 box stays and is listed (logos,
+  portraits, banners). A photo that fails costs that photo, not the post.
+- Description and tags are written BEFORE the post is, because a
+  rendered photo is cached for a week with the alt it had.
+- Press still does not require Imagin: `Images\ImageStore` is the seam,
+  `Images\ImaginStore` the only class that names it.
+
 ## The big decisions (do not relitigate)
 
 **The Imagin integration (previous session — unchanged, now e2e
@@ -650,6 +673,10 @@ same briefing. Resolution that worked and is now the protocol:
 
 ## Current state
 
+- 2026-12-15 (v1.2.0): **206 tests / 498 assertions, all green.**
+  `press:images-to-imagin` rehearsed on a copy of Phenom's blog: 192 of
+  196 photos in 51 posts, no text difference in any post, `--restore`
+  byte-identical.
 - Suite: ~~**165 tests / 164 run / 343 assertions, all green**~~ **182
   run / 426 assertions, all green 2026-09-07 (v1.1.0)** on PHP
   8.5.5, PHPUnit 12.5.31, Testbench 11. (Assertion counts drift every
